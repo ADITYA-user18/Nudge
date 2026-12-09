@@ -1,0 +1,89 @@
+import React from 'react';
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
+import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
+import { MaterialIcons } from '@expo/vector-icons';
+import { useTheme } from '@/theme/ThemeProvider';
+import { IconButton } from './IconButton';
+
+interface BottomSheetProps {
+  visible: boolean;
+  onClose: () => void;
+  title?: string;
+  children: React.ReactNode;
+  maxHeightPercent?: number;
+}
+
+export function BottomSheet({
+  visible,
+  onClose,
+  title,
+  children,
+  maxHeightPercent = 75,
+}: BottomSheetProps) {
+  const { colors } = useTheme();
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="none"
+      onRequestClose={onClose}
+      statusBarTranslucent
+    >
+      <Animated.View
+        entering={FadeIn.duration(180)}
+        className="flex-1 justify-end bg-black/50"
+      >
+        <Pressable className="flex-1" onPress={onClose} />
+        <Animated.View
+          entering={SlideInDown.duration(220).damping(22)}
+          style={{
+            backgroundColor: colors.surface,
+            borderTopColor: colors.border,
+            borderTopWidth: 1,
+            maxHeight: `${maxHeightPercent}%`,
+          }}
+          className="rounded-t-3xl pb-6 pt-3"
+        >
+          <View className="items-center pb-2">
+            <View
+              style={{ backgroundColor: colors.border }}
+              className="h-1 w-10 rounded-full"
+            />
+          </View>
+          {title ? (
+            <View
+              style={{ borderBottomColor: colors.border }}
+              className="flex-row items-center justify-between border-b px-5 pb-3"
+            >
+              <Text style={{ color: colors.text }} className="text-base font-bold">
+                {title}
+              </Text>
+              <IconButton
+                accessibilityLabel="Close sheet"
+                size="sm"
+                onPress={onClose}
+                icon={
+                  <MaterialIcons name="close" size={18} color={colors.textSecondary} />
+                }
+              />
+            </View>
+          ) : null}
+          <ScrollView
+            bounces={false}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12 }}
+          >
+            {children}
+          </ScrollView>
+        </Animated.View>
+      </Animated.View>
+    </Modal>
+  );
+}
