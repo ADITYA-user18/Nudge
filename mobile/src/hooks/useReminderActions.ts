@@ -10,6 +10,7 @@ import {
   cancelReminderNotifications,
   scheduleReminderNotifications,
 } from '@/services/notifications/notificationEngine';
+import { syncNow } from '@/services/synchronization/syncService';
 import { toast } from '@/components/ui';
 
 export function useReminderActions() {
@@ -42,6 +43,7 @@ export function useReminderActions() {
       if (latestHistory && latestHistory.reminderId === reminderId) {
         await reminderRepository.insertHistoryEntry(latestHistory);
       }
+      void syncNow();
     },
     []
   );

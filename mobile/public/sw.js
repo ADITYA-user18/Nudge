@@ -32,7 +32,7 @@ self.addEventListener('push', (event) => {
       badge: payload.badge,
       tag: payload.tag,
       data: payload.data,
-      vibrate: [250, 150, 250],
+      vibrate: [350, 150, 350, 150, 350],
       requireInteraction: true,
     })
   );
