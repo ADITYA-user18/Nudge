@@ -9,8 +9,6 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useTheme } from '@/theme/ThemeProvider';
 import { haptics } from '@/utils/haptics';
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 interface FloatingActionButtonProps {
   onPress: () => void;
   onLongPress?: () => void;
@@ -30,38 +28,51 @@ export function FloatingActionButton({
   }));
 
   return (
-    <AnimatedPressable
-      accessibilityLabel={accessibilityLabel}
-      onPressIn={() => {
-        scale.value = withSpring(0.9, { damping: 16, stiffness: 280 });
-      }}
-      onPressOut={() => {
-        scale.value = withSpring(1, { damping: 16, stiffness: 280 });
-      }}
-      onPress={() => {
-        void haptics.medium();
-        onPress();
-      }}
-      onLongPress={() => {
-        if (onLongPress) {
-          void haptics.medium();
-          onLongPress();
-        }
-      }}
+    <Animated.View
       style={[
         animatedStyle,
         {
+          position: 'absolute',
+          bottom: 20,
+          right: 20,
+          zIndex: 40,
+        },
+      ]}
+    >
+      <Pressable
+        accessibilityLabel={accessibilityLabel}
+        onPressIn={() => {
+          scale.value = withSpring(0.9, { damping: 16, stiffness: 280 });
+        }}
+        onPressOut={() => {
+          scale.value = withSpring(1, { damping: 16, stiffness: 280 });
+        }}
+        onPress={() => {
+          void haptics.medium();
+          onPress();
+        }}
+        onLongPress={() => {
+          if (onLongPress) {
+            void haptics.medium();
+            onLongPress();
+          }
+        }}
+        style={{
+          width: 56,
+          height: 56,
+          borderRadius: 28,
           backgroundColor: colors.primary,
+          alignItems: 'center',
+          justifyContent: 'center',
           shadowColor: colors.primary,
           shadowOffset: { width: 0, height: 6 },
           shadowOpacity: 0.35,
           shadowRadius: 10,
           elevation: 6,
-        },
-      ]}
-      className="absolute bottom-5 right-5 h-14 w-14 items-center justify-center rounded-full"
-    >
-      <MaterialIcons name="add" size={28} color="#FFFFFF" />
-    </AnimatedPressable>
+        }}
+      >
+        <MaterialIcons name="add" size={28} color="#FFFFFF" />
+      </Pressable>
+    </Animated.View>
   );
 }

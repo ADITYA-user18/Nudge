@@ -7,9 +7,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useTheme } from '@/theme/ThemeProvider';
 import { haptics } from '@/utils/haptics';
-import { cn } from '@/utils/cn';
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 interface IconButtonProps extends Omit<PressableProps, 'children'> {
   icon: React.ReactNode;
@@ -24,8 +21,8 @@ export function IconButton({
   variant = 'subtle',
   size = 'md',
   disabled = false,
-  className,
   onPress,
+  style,
   ...props
 }: IconButtonProps) {
   const { colors } = useTheme();
@@ -47,33 +44,36 @@ export function IconButton({
   const dim = size === 'sm' ? 32 : size === 'lg' ? 46 : 38;
 
   return (
-    <AnimatedPressable
-      {...props}
-      disabled={disabled}
-      onPressIn={() => {
-        if (!disabled) scale.value = withSpring(0.92, { damping: 20, stiffness: 300 });
-      }}
-      onPressOut={() => {
-        scale.value = withSpring(1, { damping: 20, stiffness: 300 });
-      }}
-      onPress={(e) => {
-        if (disabled) return;
-        void haptics.light();
-        onPress?.(e);
-      }}
-      style={[
-        animatedStyle,
-        {
-          width: dim,
-          height: dim,
-          borderRadius: dim / 2,
-          backgroundColor: bg,
-          opacity: disabled ? 0.5 : 1,
-        },
-      ]}
-      className={cn('items-center justify-center', className)}
-    >
-      {icon}
-    </AnimatedPressable>
+    <Animated.View style={animatedStyle}>
+      <Pressable
+        {...props}
+        disabled={disabled}
+        onPressIn={() => {
+          if (!disabled) scale.value = withSpring(0.92, { damping: 20, stiffness: 300 });
+        }}
+        onPressOut={() => {
+          scale.value = withSpring(1, { damping: 20, stiffness: 300 });
+        }}
+        onPress={(e) => {
+          if (disabled) return;
+          void haptics.light();
+          onPress?.(e);
+        }}
+        style={(state) => [
+          {
+            width: dim,
+            height: dim,
+            borderRadius: dim / 2,
+            backgroundColor: bg,
+            opacity: disabled ? 0.5 : 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          typeof style === 'function' ? style(state) : style,
+        ]}
+      >
+        {icon}
+      </Pressable>
+    </Animated.View>
   );
 }

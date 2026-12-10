@@ -38,9 +38,13 @@ export function BottomSheet({
     >
       <Animated.View
         entering={FadeIn.duration(180)}
-        className="flex-1 justify-end bg-black/50"
+        style={{
+          flex: 1,
+          justifyContent: 'flex-end',
+          backgroundColor: 'rgba(0,0,0,0.5)',
+        }}
       >
-        <Pressable className="flex-1" onPress={onClose} />
+        <Pressable style={{ flex: 1 }} onPress={onClose} />
         <Animated.View
           entering={SlideInDown.duration(220).damping(22)}
           style={{
@@ -48,8 +52,14 @@ export function BottomSheet({
             borderTopColor: colors.border,
             borderTopWidth: 1,
             maxHeight: `${maxHeightPercent}%`,
+            borderTopLeftRadius: 24,
+            borderTopRightRadius: 24,
+            paddingBottom: 24,
+            paddingTop: 12,
+            width: '100%',
+            maxWidth: 480,
+            alignSelf: 'center',
           }}
-          className="rounded-t-3xl pb-6 pt-3"
         >
           <View className="items-center pb-2">
             <View

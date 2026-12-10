@@ -13,9 +13,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useTheme } from '@/theme/ThemeProvider';
 import { haptics } from '@/utils/haptics';
-import { cn } from '@/utils/cn';
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -39,9 +36,9 @@ export function Button({
   disabled = false,
   leftIcon,
   rightIcon,
-  className,
   fullWidth = false,
   onPress,
+  style,
   ...props
 }: ButtonProps) {
   const { colors } = useTheme();
@@ -66,66 +63,74 @@ export function Button({
     return colors.text;
   };
 
-  const sizeClasses: Record<ButtonSize, string> = {
-    sm: 'h-9 px-3 rounded-lg',
-    md: 'h-11 px-4 rounded-xl',
-    lg: 'h-13 px-5 rounded-xl',
+  const sizeStyles: Record<ButtonSize, { height: number; paddingHorizontal: number; borderRadius: number; fontSize: number }> = {
+    sm: { height: 36, paddingHorizontal: 12, borderRadius: 10, fontSize: 12 },
+    md: { height: 44, paddingHorizontal: 16, borderRadius: 12, fontSize: 14 },
+    lg: { height: 50, paddingHorizontal: 20, borderRadius: 14, fontSize: 16 },
   };
 
-  const textSizeClasses: Record<ButtonSize, string> = {
-    sm: 'text-xs font-semibold',
-    md: 'text-sm font-semibold',
-    lg: 'text-base font-semibold',
-  };
+  const metrics = sizeStyles[size];
 
   return (
-    <AnimatedPressable
-      {...props}
-      disabled={isDisabled}
-      onPressIn={() => {
-        if (!isDisabled) {
-          scale.value = withSpring(0.97, { damping: 20, stiffness: 300 });
-        }
-      }}
-      onPressOut={() => {
-        scale.value = withSpring(1, { damping: 20, stiffness: 300 });
-      }}
-      onPress={(e) => {
-        if (isDisabled) return;
-        void haptics.light();
-        onPress?.(e);
-      }}
+    <Animated.View
       style={[
         animatedStyle,
-        {
-          backgroundColor: getBackgroundColor(),
-          borderColor: variant === 'outline' ? colors.border : 'transparent',
-          borderWidth: variant === 'outline' ? 1 : 0,
-          opacity: isDisabled ? 0.55 : 1,
-        },
+        fullWidth ? { width: '100%' } : { alignSelf: 'center' },
       ]}
-      className={cn(
-        'flex-row items-center justify-center gap-2',
-        sizeClasses[size],
-        fullWidth && 'w-full',
-        className
-      )}
     >
-      {loading ? (
-        <ActivityIndicator size="small" color={getTextColor()} />
-      ) : (
-        <>
-          {leftIcon ? <View>{leftIcon}</View> : null}
-          <Text
-            style={{ color: getTextColor() }}
-            className={textSizeClasses[size]}
-            numberOfLines={1}
-          >
-            {label}
-          </Text>
-          {rightIcon ? <View>{rightIcon}</View> : null}
-        </>
-      )}
-    </AnimatedPressable>
+      <Pressable
+        {...props}
+        disabled={isDisabled}
+        onPressIn={() => {
+          if (!isDisabled) {
+            scale.value = withSpring(0.97, { damping: 20, stiffness: 300 });
+          }
+        }}
+        onPressOut={() => {
+          scale.value = withSpring(1, { damping: 20, stiffness: 300 });
+        }}
+        onPress={(e) => {
+          if (isDisabled) return;
+          void haptics.light();
+          onPress?.(e);
+        }}
+        style={(state) => [
+          {
+            height: metrics.height,
+            paddingHorizontal: metrics.paddingHorizontal,
+            borderRadius: metrics.borderRadius,
+            backgroundColor: getBackgroundColor(),
+            borderColor: variant === 'outline' ? colors.border : 'transparent',
+            borderWidth: variant === 'outline' ? 1 : 0,
+            opacity: isDisabled ? 0.55 : 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            width: fullWidth ? '100%' : undefined,
+          },
+          typeof style === 'function' ? style(state) : style,
+        ]}
+      >
+        {loading ? (
+          <ActivityIndicator size="small" color={getTextColor()} />
+        ) : (
+          <>
+            {leftIcon ? <View>{leftIcon}</View> : null}
+            <Text
+              style={{
+                color: getTextColor(),
+                fontSize: metrics.fontSize,
+                fontWeight: '600',
+              }}
+              numberOfLines={1}
+            >
+              {label}
+            </Text>
+            {rightIcon ? <View>{rightIcon}</View> : null}
+          </>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }

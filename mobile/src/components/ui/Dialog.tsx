@@ -41,17 +41,30 @@ export function Dialog({
     >
       <Animated.View
         entering={FadeIn.duration(160)}
-        className="flex-1 items-center justify-center bg-black/50 px-6"
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: 'rgba(0,0,0,0.5)',
+          paddingHorizontal: 24,
+        }}
       >
-        <Pressable className="absolute inset-0" onPress={onClose} />
+        <Pressable
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+          onPress={onClose}
+        />
         <Animated.View
           entering={ZoomIn.duration(180)}
           style={{
             backgroundColor: colors.surface,
             borderColor: colors.border,
             borderWidth: 1,
+            width: '100%',
+            maxWidth: 380,
+            borderRadius: 16,
+            padding: 20,
+            gap: 12,
           }}
-          className="w-full max-w-sm rounded-2xl p-5 gap-3"
         >
           <Text style={{ color: colors.text }} className="text-lg font-bold">
             {title}

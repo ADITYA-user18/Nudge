@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, Text, TextInput, View, type TextInputProps, type TextStyle } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { cn } from '@/utils/cn';
 
@@ -60,7 +60,11 @@ export function Input({
             setFocused(false);
             onBlur?.(e);
           }}
-          style={[{ color: colors.text, flex: 1, fontSize: 15 }, style]}
+          style={[
+            { color: colors.text, flex: 1, fontSize: 15 },
+            Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : undefined,
+            style,
+          ]}
         />
         {rightElement}
       </View>
