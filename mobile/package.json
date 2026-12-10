@@ -59,6 +59,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:watch": "jest --watch",
+    "build:web": "npx expo export --platform web && node scripts/inject-pwa-head.js",
     "postinstall": "node scripts/patch-expo-notifications.js"
   },
   "private": true,
